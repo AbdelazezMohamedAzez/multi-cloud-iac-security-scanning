@@ -31,8 +31,9 @@ resource "google_service_account" "app_runtime" {
 }
 
 
-#checkov:skip=CKV_GCP_62:Audit log sink bucket is the final logging destination and does not log to another bucket to avoid recursive logging.
 resource "google_storage_bucket" "audit_logs" {
+  #checkov:skip=CKV_GCP_62:Audit log sink bucket is the final logging destination. Logging it to another bucket would create an endless logging chain.
+
   name                        = "${local.name_prefix}-audit-logs"
   location                    = var.bucket_location
   uniform_bucket_level_access = true
