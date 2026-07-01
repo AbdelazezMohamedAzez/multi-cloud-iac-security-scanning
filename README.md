@@ -17,12 +17,12 @@ The project focuses on:
 
 ## What This Project Includes
 
-- Terraform structure for AWS
-- Terraform structure for GCP
+- Terraform baseline for AWS
+- Terraform baseline for GCP
 - Checkov IaC scanning
 - GitHub Actions CI workflow
-- Multi-cloud security reports
 - Terraform formatting validation
+- Multi-cloud security reports
 - Security documentation
 
 ## Tech Stack
@@ -41,12 +41,23 @@ The project focuses on:
 ```txt
 infra/
 ├── aws/
+│   ├── versions.tf
+│   ├── variables.tf
+│   ├── main.tf
+│   └── outputs.tf
+│
 └── gcp/
+    ├── versions.tf
+    ├── variables.tf
+    ├── main.tf
+    └── outputs.tf
 
 docs/
+└── week-8-iac-security.md
 
 .github/
 └── workflows/
+    └── iac-security.yml
 ```
 
 ## Security Scope
@@ -57,18 +68,80 @@ No AWS or GCP credentials are required for the current workflow.
 
 The goal is to scan Terraform code statically before deployment.
 
+## AWS Security Baseline
+
+The AWS Terraform example includes:
+
+- S3 bucket public access blocking
+- S3 versioning
+- S3 KMS encryption
+- S3 access logging
+- Bucket ownership controls
+- KMS key rotation
+- Common resource tagging
+
+## GCP Security Baseline
+
+The GCP Terraform example includes:
+
+- GCS uniform bucket-level access
+- GCS public access prevention
+- GCS versioning
+- GCS KMS encryption
+- Dedicated service account placeholder
+- Artifact Registry repository placeholder
+- Common resource labels
+
+## CI/CD Pipeline
+
+The GitHub Actions workflow runs:
+
+1. Terraform formatting check
+2. Checkov scan for AWS Terraform
+3. Checkov scan for GCP Terraform
+4. Checkov report upload
+5. Checkov security gate enforcement
+
+## Reports
+
+Generated reports are uploaded as GitHub Actions artifacts:
+
+```txt
+checkov-AWS-report
+checkov-GCP-report
+```
+
+## Documentation
+
+The Week 8 IaC security report is available here:
+
+```txt
+docs/week-8-iac-security.md
+```
+
 ## Current Status
 
-- Repository initialized
-- Git ignore rules added for Terraform state and secrets
-- AWS Terraform baseline planned
-- GCP Terraform baseline planned
-- Checkov workflow planned
+- AWS Terraform baseline added
+- GCP Terraform baseline added
+- Checkov workflow added
+- Terraform format check added
+- IaC security report added
+- No cloud credentials required
+
+## Related Project
+
+This repository is part of a larger DevSecOps portfolio.
+
+Main application security pipeline:
+
+```txt
+secure-devsecops-starter
+```
 
 ## Next Improvements
 
-- Add AWS Terraform secure baseline
-- Add GCP Terraform secure baseline
-- Add Checkov GitHub Actions workflow
-- Upload Checkov reports as artifacts
-- Document IaC findings and remediation
+- Add Terraform modules
+- Add Terraform plan scanning
+- Add custom Checkov policies
+- Add OPA/Conftest policy-as-code examples
+- Connect this project to secure cloud deployment workflows
