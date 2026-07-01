@@ -21,3 +21,9 @@ variable "aws_account_id" {
   type        = string
   default     = "123456789012"
 }
+
+variable "aws_replica_region" {
+  description = "AWS replica region used for S3 cross-region replication."
+  type        = string
+  default     = "us-west-2"
+}

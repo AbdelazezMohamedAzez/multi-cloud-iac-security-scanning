@@ -18,12 +18,33 @@ resource "google_kms_crypto_key" "iac_demo" {
   name            = "${local.name_prefix}-crypto-key"
   key_ring        = google_kms_key_ring.iac_demo.id
   rotation_period = "7776000s"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "google_service_account" "app_runtime" {
   account_id   = "${var.environment}-app-runtime-sa"
   display_name = "App runtime service account for IaC security demo"
   description  = "Least-privilege service account placeholder for future secure deployments."
+}
+
+resource "google_storage_bucket" "logs" {
+  name                        = "${local.name_prefix}-logs"
+  location                    = var.bucket_location
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = false
+  labels                      = local.labels
+
+  versioning {
+    enabled = true
+  }
+
+  encryption {
+    default_kms_key_name = google_kms_crypto_key.iac_demo.id
+  }
 }
 
 resource "google_storage_bucket" "app_data" {
@@ -40,6 +61,11 @@ resource "google_storage_bucket" "app_data" {
 
   encryption {
     default_kms_key_name = google_kms_crypto_key.iac_demo.id
+  }
+
+  logging {
+    log_bucket        = google_storage_bucket.logs.name
+    log_object_prefix = "gcs-access-logs/"
   }
 }
 

@@ -16,3 +16,12 @@ provider "aws" {
     tags = local.common_tags
   }
 }
+
+provider "aws" {
+  alias  = "replica"
+  region = var.aws_replica_region
+
+  default_tags {
+    tags = local.common_tags
+  }
+}
