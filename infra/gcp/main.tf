@@ -45,6 +45,11 @@ resource "google_storage_bucket" "logs" {
   encryption {
     default_kms_key_name = google_kms_crypto_key.iac_demo.id
   }
+
+  logging {
+    log_bucket        = "${local.name_prefix}-logs"
+    log_object_prefix = "logs-bucket-access-logs/"
+  }
 }
 
 resource "google_storage_bucket" "app_data" {
@@ -74,5 +79,6 @@ resource "google_artifact_registry_repository" "app_images" {
   repository_id = "${local.name_prefix}-images"
   description   = "Docker image repository placeholder for future secure deployment."
   format        = "DOCKER"
+  kms_key_name  = google_kms_crypto_key.iac_demo.id
   labels        = local.labels
 }

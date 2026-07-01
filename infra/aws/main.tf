@@ -428,3 +428,72 @@ resource "aws_s3_bucket_replication_configuration" "app_data" {
     }
   }
 }
+
+
+resource "aws_s3_bucket_logging" "logs_replica" {
+  provider = aws.replica
+  bucket   = aws_s3_bucket.logs_replica.id
+
+  target_bucket = aws_s3_bucket.logs_replica.id
+  target_prefix = "replica-log-bucket-access-logs/"
+}
+
+resource "aws_s3_bucket_logging" "app_data_replica" {
+  provider = aws.replica
+  bucket   = aws_s3_bucket.app_data_replica.id
+
+  target_bucket = aws_s3_bucket.logs_replica.id
+  target_prefix = "replica-app-data-access-logs/"
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "logs_replica" {
+  provider = aws.replica
+  bucket   = aws_s3_bucket.logs_replica.id
+
+  rule {
+    id     = "expire-old-replica-log-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "app_data_replica" {
+  provider = aws.replica
+  bucket   = aws_s3_bucket.app_data_replica.id
+
+  rule {
+    id     = "expire-old-replica-app-data-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+resource "aws_s3_bucket_notification" "logs_replica" {
+  provider    = aws.replica
+  bucket      = aws_s3_bucket.logs_replica.id
+  eventbridge = true
+}
+
+resource "aws_s3_bucket_notification" "app_data_replica" {
+  provider    = aws.replica
+  bucket      = aws_s3_bucket.app_data_replica.id
+  eventbridge = true
+}
