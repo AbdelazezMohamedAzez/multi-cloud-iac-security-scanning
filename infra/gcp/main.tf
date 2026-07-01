@@ -30,6 +30,25 @@ resource "google_service_account" "app_runtime" {
   description  = "Least-privilege service account placeholder for future secure deployments."
 }
 
+
+#checkov:skip=CKV_GCP_62:Audit log sink bucket is the final logging destination and does not log to another bucket to avoid recursive logging.
+resource "google_storage_bucket" "audit_logs" {
+  name                        = "${local.name_prefix}-audit-logs"
+  location                    = var.bucket_location
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  force_destroy               = false
+  labels                      = local.labels
+
+  versioning {
+    enabled = true
+  }
+
+  encryption {
+    default_kms_key_name = google_kms_crypto_key.iac_demo.id
+  }
+}
+
 resource "google_storage_bucket" "logs" {
   name                        = "${local.name_prefix}-logs"
   location                    = var.bucket_location
@@ -47,7 +66,7 @@ resource "google_storage_bucket" "logs" {
   }
 
   logging {
-    log_bucket        = "${local.name_prefix}-logs"
+    log_bucket        = google_storage_bucket.audit_logs.name
     log_object_prefix = "logs-bucket-access-logs/"
   }
 }
